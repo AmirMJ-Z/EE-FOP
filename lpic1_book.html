@@ -63,6 +63,476 @@
                         <div class="row-fluid">
                             <div class="span10 offset2">
                                 <div class="blog-archives">
+                                            <h1>Chapter 1 — From the Machine to C++</h1>
+                                            <br clear="both" />
+                                            <h1>Chapter 1 — From the Machine to C++</h1>
+<blockquote>
+<p><strong>Version 1.0.0</strong> · Fundamentals of Computer Programming<br>
+Electrical Engineering Department · Sharif University of Technology</p>
+</blockquote>
+<p>This chapter begins with the machine beneath our programs and gradually builds toward the first interactive C++ program. Along the way, we will look at the role of C++ in electrical engineering, how a processor executes instructions, how data is represented in memory, and how source code becomes an executable.</p>
+<h2>1.1 Why learn C++?</h2>
+<p>C++ is a general-purpose programming language that combines high-level abstractions with control over important aspects of a program's execution and resource use. It is widely used when performance, predictable behavior, or interaction with hardware matters.</p>
+<p>For electrical engineers, C++ is useful in several areas:</p>
+<ul>
+<li><strong>Embedded systems:</strong> firmware for microcontrollers and other resource-constrained devices.</li>
+<li><strong>Digital signal processing:</strong> computationally intensive processing of sampled signals.</li>
+<li><strong>Control systems:</strong> real-time control loops and simulation.</li>
+<li><strong>Hardware interfacing:</strong> communicating with sensors, actuators, and peripheral devices.</li>
+<li><strong>Scientific computing:</strong> numerical algorithms and high-performance libraries.</li>
+<li><strong>System modeling:</strong> using classes and other abstractions to represent complex components.</li>
+</ul>
+<p>C++ is not the only language suitable for these tasks. Python and MATLAB are excellent tools for experimentation, visualization, and rapid prototyping. C++ becomes especially valuable when the implementation must run efficiently, use resources carefully, or integrate with lower-level software.</p>
+<h3>1.1.1 Performance is a tool, not a guarantee</h3>
+<p>A compiled C++ program can often execute with low overhead, but the language does not automatically make every program fast. Performance depends on the algorithm, data structures, compiler, optimization settings, and how the program is written.</p>
+<p>A benchmark from the lecture compares several implementations of a computational workload. The important lesson is not that one language always wins; it is that implementation choices and the workload can produce substantial differences.</p>
+<h3>1.1.2 C++ in electrical engineering</h3>
+<p>C++ is commonly used to program microcontrollers and digital signal processors, simulate circuits and control systems, interface with hardware, and build performance-critical applications.</p>
+<div style="margin:1.5rem auto;max-width:720px;padding:1.25rem;border:1px solid #d9deea;border-radius:14px;background:linear-gradient(135deg,#f8faff,#eef2fb);">
+  <svg viewBox="0 0 720 190" role="img" aria-label="Embedded system concept: a processor connected to sensors, actuators, and a control algorithm" style="display:block;width:100%;height:auto">
+    <rect x="260" y="45" width="200" height="100" rx="14" fill="#263b80"/>
+    <text x="360" y="83" text-anchor="middle" fill="#fff" font-size="19" font-family="system-ui,sans-serif" font-weight="600">Controller</text>
+    <text x="360" y="108" text-anchor="middle" fill="#dce5ff" font-size="13" font-family="system-ui,sans-serif">C++ firmware</text>
+    <rect x="22" y="55" width="170" height="80" rx="12" fill="#fff" stroke="#9aa9cb" stroke-width="1.5"/>
+    <text x="107" y="87" text-anchor="middle" fill="#263b80" font-size="16" font-family="system-ui,sans-serif" font-weight="600">Sensors</text>
+    <text x="107" y="108" text-anchor="middle" fill="#53617e" font-size="12" font-family="system-ui,sans-serif">Measure the system</text>
+    <rect x="528" y="55" width="170" height="80" rx="12" fill="#fff" stroke="#9aa9cb" stroke-width="1.5"/>
+    <text x="613" y="87" text-anchor="middle" fill="#263b80" font-size="16" font-family="system-ui,sans-serif" font-weight="600">Actuators</text>
+    <text x="613" y="108" text-anchor="middle" fill="#53617e" font-size="12" font-family="system-ui,sans-serif">Affect the system</text>
+    <path d="M192 95 H250" stroke="#5269ad" stroke-width="3" fill="none"/>
+    <path d="M240 87 L252 95 L240 103" stroke="#5269ad" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M460 95 H518" stroke="#5269ad" stroke-width="3" fill="none"/>
+    <path d="M508 87 L520 95 L508 103" stroke="#5269ad" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="360" y="171" text-anchor="middle" fill="#53617e" font-size="12" font-family="system-ui,sans-serif">A simplified feedback-oriented embedded system</text>
+  </svg>
+</div>
+
+<p>C++ offers a useful balance: it supports abstractions that help organize large programs while still allowing programmers to reason about memory, object layout, and execution costs.</p>
+<h2>1.2 How does a computer run a program?</h2>
+<p>A computer's processor executes machine instructions. These instructions are defined by the processor's <strong>instruction set architecture (ISA)</strong>, such as x86-64 or AArch64.</p>
+<p>A program written in C++ is not directly understood by the CPU. It must be translated into a form that the target machine can execute.</p>
+<p>At a simplified level, the path is:</p>
+<ol>
+<li>A programmer writes source code.</li>
+<li>A compiler translates the source into lower-level code.</li>
+<li>An assembler produces machine-code object files.</li>
+<li>A linker combines object files and required libraries.</li>
+<li>The operating system loads the executable.</li>
+<li>The processor executes its machine instructions.</li>
+</ol>
+<h3>1.2.1 Machine code and assembly</h3>
+<p>Machine code consists of encoded instructions represented as bits and bytes. Assembly language is a human-readable notation for instructions and operands.</p>
+<p>For example, an assembly instruction may express an addition:</p>
+<div class="highlight"><pre><span></span><code><span class="nf">add</span><span class="w"> </span><span class="no">eax</span><span class="p">,</span><span class="w"> </span><span class="no">ebx</span>
+</code></pre></div>
+
+<p>The exact instruction, register names, syntax, and encoding depend on the processor architecture and assembly dialect. Assembly is therefore not universally portable.</p>
+<p>A CPU's instruction set is relatively small compared with the range of tasks we ask computers to perform. Complex software is built by combining many simple operations, control-flow instructions, and data movements.</p>
+<div style="margin:1.25rem auto;max-width:760px;padding:1rem;border:1px solid #d9deea;border-radius:14px;background:#fbfcff;">
+  <svg viewBox="0 0 760 150" role="img" aria-label="Source code is translated into assembly and machine-code bytes, then executed by the processor" style="display:block;width:100%;height:auto">
+    <rect x="12" y="32" width="205" height="84" rx="12" fill="#eef2ff" stroke="#9aa9cb"/>
+    <text x="114" y="60" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" font-weight="600" fill="#263b80">C++ source</text>
+    <text x="114" y="84" text-anchor="middle" font-family="monospace" font-size="13" fill="#394866">a = a + b;</text>
+    <path d="M220 74 H270" stroke="#5269ad" stroke-width="2.5"/>
+    <path d="M261 67 L272 74 L261 81" stroke="#5269ad" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="278" y="32" width="205" height="84" rx="12" fill="#f0f8f2" stroke="#9fc5a8"/>
+    <text x="380" y="60" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" font-weight="600" fill="#28623c">Assembly</text>
+    <text x="380" y="84" text-anchor="middle" font-family="monospace" font-size="13" fill="#355b43">add eax, ebx</text>
+    <path d="M486 74 H536" stroke="#5269ad" stroke-width="2.5"/>
+    <path d="M527 67 L538 74 L527 81" stroke="#5269ad" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="544" y="32" width="204" height="84" rx="12" fill="#fff5e9" stroke="#dfb88b"/>
+    <text x="646" y="60" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" font-weight="600" fill="#89521d">Machine code</text>
+    <text x="646" y="84" text-anchor="middle" font-family="monospace" font-size="13" fill="#754c2a">bits and bytes</text>
+    <text x="380" y="139" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#53617e">Conceptual translation path (details depend on the toolchain)</text>
+  </svg>
+</div>
+
+<h3>1.2.2 The processor and its registers</h3>
+<p>A processor contains a small number of fast storage locations called <strong>registers</strong>. Instructions commonly operate on values held in registers, although modern architectures also provide instructions that access memory directly.</p>
+<p>Registers have architecture-defined names and widths. For example, x86-64 includes registers such as <code>rax</code>, <code>rbp</code>, and <code>rsp</code>; other architectures use different names and conventions.</p>
+<p>Registers are limited in number and size. Programs therefore keep most of their data in memory and move values between memory and registers as needed.</p>
+<p>All data ultimately has a representation as bits. Characters, integers, floating-point values, images, and instructions are different interpretations and arrangements of those bits.</p>
+<h2>1.3 How computers store data</h2>
+<p>Computer storage is organized in a hierarchy. The fastest storage is generally small and close to the processor; larger storage is typically slower.</p>
+<div style="margin:1.5rem auto;max-width:700px;padding:1rem;border:1px solid #d9deea;border-radius:14px;background:#fbfcff;">
+  <svg viewBox="0 0 700 270" role="img" aria-label="Memory hierarchy from CPU registers and cache to RAM and persistent storage" style="display:block;width:100%;height:auto">
+    <text x="350" y="24" text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" font-weight="600" fill="#263b80">Memory hierarchy</text>
+    <rect x="170" y="40" width="360" height="36" rx="7" fill="#2e7d5b"/>
+    <text x="350" y="63" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" fill="#fff" font-weight="600">CPU registers</text>
+    <rect x="150" y="82" width="400" height="36" rx="7" fill="#559a70"/>
+    <text x="350" y="105" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" fill="#fff" font-weight="600">CPU cache</text>
+    <rect x="130" y="124" width="440" height="36" rx="7" fill="#79ad85"/>
+    <text x="350" y="147" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" fill="#173d2a" font-weight="600">Main memory (RAM)</text>
+    <rect x="110" y="166" width="480" height="36" rx="7" fill="#a7c6a8"/>
+    <text x="350" y="189" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" fill="#173d2a" font-weight="600">SSD / persistent storage</text>
+    <rect x="90" y="208" width="520" height="36" rx="7" fill="#d3dfd2"/>
+    <text x="350" y="231" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" fill="#29412d" font-weight="600">Other storage and archival media</text>
+    <text x="14" y="62" font-family="system-ui,sans-serif" font-size="11" fill="#53617e">Fast</text>
+    <text x="14" y="230" font-family="system-ui,sans-serif" font-size="11" fill="#53617e">Large</text>
+    <path d="M56 70 V218" stroke="#7b879f" stroke-width="1.5"/>
+    <path d="M50 78 L56 68 L62 78 M50 210 L56 220 L62 210" stroke="#7b879f" stroke-width="1.5" fill="none"/>
+    <text x="650" y="62" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#53617e">Small</text>
+    <text x="650" y="230" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#53617e">Large</text>
+  </svg>
+</div>
+
+<p>This diagram is a conceptual hierarchy, not a statement that every computer has exactly these levels. In general, registers and cache are very fast but limited; RAM is larger and holds the data and instructions of running programs; SSDs and other persistent storage retain data when power is off.</p>
+<h3>1.3.1 Variables and memory</h3>
+<p>A variable gives a name to an object that stores a value. Consider:</p>
+<div class="highlight"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">7</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+</code></pre></div>
+
+<p>The program creates objects named <code>a</code>, <code>b</code>, and <code>c</code>, initializes them, and computes the value of <code>c</code>.</p>
+<p>At the language level, we reason about objects and values. The compiler and runtime determine how those objects are represented and where they are stored. A local variable may be placed in a register, in memory, or optimized away entirely if its observable behavior is preserved.</p>
+<h3>1.3.2 The stack</h3>
+<p>A <strong>stack</strong> is a last-in, first-out (LIFO) data structure: the most recently added item is the first one removed.</p>
+<p>The term <em>stack</em> is also used for a region or mechanism of memory commonly used to manage function calls and automatic local variables. The exact implementation is platform- and compiler-dependent, but a typical call stack contains information such as return addresses and storage associated with active function calls.</p>
+<div style="margin:1.25rem auto;max-width:680px;padding:1rem;border:1px solid #d9deea;border-radius:14px;background:#fbfcff;">
+  <svg viewBox="0 0 680 220" role="img" aria-label="LIFO stack showing push of C and pop of C, leaving B and A" style="display:block;width:100%;height:auto">
+    <text x="170" y="24" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" font-weight="600" fill="#263b80">Push</text>
+    <text x="510" y="24" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" font-weight="600" fill="#263b80">Pop</text>
+    <rect x="110" y="55" width="120" height="145" rx="8" fill="#fff" stroke="#8392b4" stroke-width="2"/>
+    <rect x="120" y="145" width="100" height="45" rx="5" fill="#e9eefb" stroke="#9aa9cb"/>
+    <rect x="120" y="100" width="100" height="45" rx="5" fill="#e9eefb" stroke="#9aa9cb"/>
+    <rect x="120" y="55" width="100" height="45" rx="5" fill="#d7e1ff" stroke="#5269ad" stroke-dasharray="4 3"/>
+    <text x="170" y="83" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" fill="#263b80">C</text>
+    <text x="170" y="128" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" fill="#263b80">B</text>
+    <text x="170" y="173" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" fill="#263b80">A</text>
+    <text x="340" y="115" text-anchor="middle" font-family="system-ui,sans-serif" font-size="28" fill="#5269ad">→</text>
+    <rect x="450" y="55" width="120" height="145" rx="8" fill="#fff" stroke="#8392b4" stroke-width="2"/>
+    <rect x="460" y="145" width="100" height="45" rx="5" fill="#e9eefb" stroke="#9aa9cb"/>
+    <rect x="460" y="100" width="100" height="45" rx="5" fill="#e9eefb" stroke="#9aa9cb"/>
+    <text x="510" y="128" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" fill="#263b80">B</text>
+    <text x="510" y="173" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" fill="#263b80">A</text>
+    <path d="M510 55 V40 H610" stroke="#5269ad" stroke-width="2" fill="none"/>
+    <path d="M600 33 L612 40 L600 47" stroke="#5269ad" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="610" y="27" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#53617e">C removed</text>
+    <text x="340" y="213" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#53617e">The last item pushed is the first item popped.</text>
+  </svg>
+</div>
+
+<p>The stack is not the only memory used by a program. A simplified process memory layout may include:</p>
+<ul>
+<li><strong>Text/code:</strong> machine instructions for the program.</li>
+<li><strong>Initialized data:</strong> global and static objects with explicit initial values.</li>
+<li><strong>BSS:</strong> zero-initialized or otherwise implicitly zero-initialized static storage.</li>
+<li><strong>Heap:</strong> storage commonly used for dynamic allocation.</li>
+<li><strong>Stack:</strong> storage commonly associated with function calls and automatic variables.</li>
+</ul>
+<p>The layout shown in many diagrams is illustrative. Real process layouts vary by operating system, executable format, architecture, and security features such as address-space randomization.</p>
+<h2>1.4 A few machine-level instructions</h2>
+<p>Assembly language provides a close view of operations performed by a processor. Common instruction families include:</p>
+<table>
+<thead>
+<tr>
+<th>Instruction</th>
+<th>Typical meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ADD</code></td>
+<td>Add values</td>
+</tr>
+<tr>
+<td><code>SUB</code></td>
+<td>Subtract values</td>
+</tr>
+<tr>
+<td><code>MUL</code></td>
+<td>Multiply values</td>
+</tr>
+<tr>
+<td><code>DIV</code></td>
+<td>Divide values</td>
+</tr>
+<tr>
+<td><code>AND</code></td>
+<td>Bitwise AND</td>
+</tr>
+<tr>
+<td><code>OR</code></td>
+<td>Bitwise OR</td>
+</tr>
+<tr>
+<td><code>XOR</code></td>
+<td>Bitwise exclusive OR</td>
+</tr>
+<tr>
+<td><code>NOT</code></td>
+<td>Bitwise complement</td>
+</tr>
+<tr>
+<td><code>MOV</code></td>
+<td>Move or copy a value</td>
+</tr>
+<tr>
+<td><code>PUSH</code></td>
+<td>Push a value onto a stack</td>
+</tr>
+<tr>
+<td><code>POP</code></td>
+<td>Pop a value from a stack</td>
+</tr>
+</tbody>
+</table>
+<p>The exact behavior and syntax depend on the ISA. For example, x86 <code>MOV</code> instructions can transfer values between registers and memory, while the details of stack operations depend on the architecture's calling conventions and instruction set.</p>
+<p>These simple operations are the building blocks from which compilers generate the instructions needed to implement high-level language constructs.</p>
+<h2>1.5 What is a compiler?</h2>
+<p>A <strong>compiler</strong> is a program that translates source code from one programming language into another representation. A C++ compiler typically translates C++ source into assembly or machine-code object files, often through several internal stages.</p>
+<p>A compiler must target a particular platform. The generated instructions depend on the processor architecture and the platform's application binary interface (ABI). The overall toolchain also depends on the operating system and its executable and linking conventions.</p>
+<p>Compilers can apply optimizations such as eliminating redundant calculations, simplifying expressions, and choosing efficient instructions. Optimization can improve performance, but it does not remove the need to choose good algorithms and write correct code.</p>
+<h3>1.5.1 Source code, object files, and executables</h3>
+<p>A C++ source file is plain text. It is not itself an executable program. The usual build process includes several distinct stages:</p>
+<div style="margin:1.5rem auto;max-width:760px;padding:1rem;border:1px solid #d9deea;border-radius:14px;background:#fbfcff;">
+  <svg viewBox="0 0 760 290" role="img" aria-label="C++ build pipeline: source, preprocessing, compilation, assembly, object file, linking, executable" style="display:block;width:100%;height:auto">
+    <rect x="240" y="8" width="280" height="36" rx="8" fill="#eef2ff" stroke="#9aa9cb"/>
+    <text x="380" y="31" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="600" fill="#263b80">Source file (.cpp)</text>
+    <path d="M380 44 V62" stroke="#5269ad" stroke-width="2"/>
+    <path d="M374 55 L380 64 L386 55" stroke="#5269ad" stroke-width="2" fill="none"/>
+    <rect x="240" y="66" width="280" height="36" rx="8" fill="#f1f5ff" stroke="#9aa9cb"/>
+    <text x="380" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" fill="#263b80">Preprocessor</text>
+    <path d="M380 102 V120" stroke="#5269ad" stroke-width="2"/>
+    <path d="M374 113 L380 122 L386 113" stroke="#5269ad" stroke-width="2" fill="none"/>
+    <rect x="240" y="124" width="280" height="36" rx="8" fill="#f1f5ff" stroke="#9aa9cb"/>
+    <text x="380" y="147" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" fill="#263b80">Compiler</text>
+    <path d="M380 160 V178" stroke="#5269ad" stroke-width="2"/>
+    <path d="M374 171 L380 180 L386 171" stroke="#5269ad" stroke-width="2" fill="none"/>
+    <rect x="240" y="182" width="280" height="36" rx="8" fill="#f1f5ff" stroke="#9aa9cb"/>
+    <text x="380" y="205" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" fill="#263b80">Assembler → object file (.o)</text>
+    <path d="M380 218 V236" stroke="#5269ad" stroke-width="2"/>
+    <path d="M374 229 L380 238 L386 229" stroke="#5269ad" stroke-width="2" fill="none"/>
+    <rect x="240" y="240" width="280" height="36" rx="8" fill="#eaf6ef" stroke="#9fc5a8"/>
+    <text x="380" y="263" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="600" fill="#28623c">Linker → executable</text>
+    <rect x="20" y="126" width="170" height="70" rx="8" fill="#fff5e9" stroke="#dfb88b"/>
+    <text x="105" y="151" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="#89521d">Headers</text>
+    <text x="105" y="171" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#754c2a">Expanded during</text>
+    <text x="105" y="187" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#754c2a">preprocessing</text>
+    <path d="M190 160 H232" stroke="#b67b3e" stroke-width="1.8" stroke-dasharray="4 3"/>
+    <rect x="570" y="182" width="170" height="70" rx="8" fill="#fff5e9" stroke="#dfb88b"/>
+    <text x="655" y="207" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="#89521d">Libraries</text>
+    <text x="655" y="227" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#754c2a">Resolved during</text>
+    <text x="655" y="243" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#754c2a">linking</text>
+    <path d="M520 258 H562" stroke="#b67b3e" stroke-width="1.8" stroke-dasharray="4 3"/>
+  </svg>
+</div>
+
+<ol>
+<li><strong>Preprocessing:</strong> processes directives such as <code>#include</code> and conditional compilation.</li>
+<li><strong>Compilation:</strong> translates the preprocessed source into a lower-level representation, often assembly or machine code.</li>
+<li><strong>Assembly:</strong> produces an object file containing machine code and metadata.</li>
+<li><strong>Linking:</strong> combines object files and resolves references to functions and objects from other files or libraries.</li>
+</ol>
+<p>A typical object file (<code>.o</code>) is not usually a complete executable. It may contain unresolved references that the linker must resolve.</p>
+<h3>1.5.2 A small example</h3>
+<p>Consider this program:</p>
+<div class="highlight"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;iostream&gt;</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">7</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="sc">&#39;\n&#39;</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Save it as <code>main.cpp</code>. On a system with GCC installed, compile and run it:</p>
+<div class="highlight"><pre><span></span><code>g++<span class="w"> </span>-std<span class="o">=</span>c++17<span class="w"> </span>-Wall<span class="w"> </span>-Wextra<span class="w"> </span>-pedantic<span class="w"> </span>main.cpp<span class="w"> </span>-o<span class="w"> </span>main
+./main
+</code></pre></div>
+
+<p>Output:</p>
+<div class="highlight"><pre><span></span><code>12
+</code></pre></div>
+
+<p>You can inspect the compilation stages with GCC:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># Preprocess the source and write the result to main.ii</span>
+g++<span class="w"> </span>-E<span class="w"> </span>main.cpp<span class="w"> </span>-o<span class="w"> </span>main.ii
+
+<span class="c1"># Compile to assembly</span>
+g++<span class="w"> </span>-S<span class="w"> </span>main.cpp<span class="w"> </span>-o<span class="w"> </span>main.s
+
+<span class="c1"># Compile and assemble to an object file</span>
+g++<span class="w"> </span>-c<span class="w"> </span>main.cpp<span class="w"> </span>-o<span class="w"> </span>main.o
+
+<span class="c1"># Link an executable</span>
+g++<span class="w"> </span>main.o<span class="w"> </span>-o<span class="w"> </span>main
+</code></pre></div>
+
+<p>The exact assembly generated depends on compiler version, target architecture, optimization settings, and other options. At optimization levels such as <code>-O2</code>, the compiler may simplify or remove operations that are not needed to preserve the program's observable behavior.</p>
+<h2>1.6 The structure of a C++ program</h2>
+<p>A minimal C++ program has an entry point named <code>main</code>. The following program writes a message to the console:</p>
+<div class="highlight"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;iostream&gt;</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;Hello, EE!&quot;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Let's examine its parts:</p>
+<ul>
+<li><code>#include &lt;iostream&gt;</code> makes declarations for standard input/output stream facilities available.</li>
+<li><code>int main()</code> defines the program's entry-point function.</li>
+<li><code>{</code> and <code>}</code> delimit the function body.</li>
+<li><code>std::cout</code> is the standard output stream.</li>
+<li><code>&lt;&lt;</code> is the stream insertion operator.</li>
+<li><code>std::endl</code> inserts a newline and flushes the stream.</li>
+<li><code>return 0;</code> indicates successful termination to the hosting environment.</li>
+</ul>
+<p>For a simple newline, <code>'\n'</code> is usually preferable to <code>std::endl</code> because it does not force a flush:</p>
+<div class="highlight"><pre><span></span><code><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;Hello, EE!</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">;</span>
+</code></pre></div>
+
+<h3>1.6.1 The <code>main</code> function</h3>
+<p>A common form of <code>main</code> is:</p>
+<div class="highlight"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">argc</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">argv</span><span class="p">[])</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// Program code goes here.</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>argc</code> is the number of command-line arguments, and <code>argv</code> is an array of C-style strings containing those arguments. By convention, <code>argv[0]</code> identifies the program name or path when available.</p>
+<p>For example, if a program is launched as:</p>
+<div class="highlight"><pre><span></span><code>./program<span class="w"> </span>alpha<span class="w"> </span><span class="m">42</span>
+</code></pre></div>
+
+<p>then the arguments are typically:</p>
+<div class="highlight"><pre><span></span><code>argv[0] = &quot;./program&quot;
+argv[1] = &quot;alpha&quot;
+argv[2] = &quot;42&quot;
+argc    = 3
+</code></pre></div>
+
+<p>The exact contents of <code>argv[0]</code> depend on how the program is launched.</p>
+<p>In a hosted C++ environment, reaching the end of <code>main</code> is equivalent to returning <code>0</code>. Writing <code>return 0;</code> explicitly is still useful for beginners because it makes the program's successful exit status visible.</p>
+<h2>1.7 Preprocessor directives</h2>
+<p>The C++ preprocessor processes directives before the compiler proper translates the program. Directives begin with the <code>#</code> character and are not ordinary C++ statements.</p>
+<p>Common uses include:</p>
+<ul>
+<li>Including header files.</li>
+<li>Conditional compilation.</li>
+<li>Defining and undefining macros.</li>
+</ul>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;iostream&gt;</span>
+
+<span class="cp">#define COURSE_NAME &quot;Fundamentals of Programming&quot;</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">COURSE_NAME</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="sc">&#39;\n&#39;</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>The preprocessor replaces occurrences of the object-like macro <code>COURSE_NAME</code> with its replacement text before compilation.</p>
+<p>Macros are a powerful but relatively low-level facility. Prefer constants, functions, and templates for many tasks where they provide clearer type checking and scope.</p>
+<h2>1.8 The <code>#include</code> directive</h2>
+<p>The <code>#include</code> directive makes the contents of a header available to the translation unit, after preprocessing. For example:</p>
+<div class="highlight"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;iostream&gt;</span>
+</code></pre></div>
+
+<p>The angle-bracket form is conventionally used for headers provided by the implementation or configured include paths.</p>
+<p>The quoted form is commonly used for project headers:</p>
+<div class="highlight"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;geometry.hpp&quot;</span>
+</code></pre></div>
+
+<p>The exact search order is determined by the compiler and its configuration. The distinction is a convention and a search rule—not a guarantee that one form means “system file” and the other means “local file” in every environment.</p>
+<p>A header does not need a particular file extension. Common C++ header extensions include <code>.h</code>, <code>.hpp</code>, and <code>.hh</code>, but the compiler treats the included file as source text according to the preprocessing rules; the extension itself does not determine whether it is a header.</p>
+<h3>1.8.1 Header inclusion example</h3>
+<div class="highlight"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;iostream&gt;</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;This is EE!</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>The preprocessor handles the include before compilation. The resulting preprocessed file contains the declarations and definitions brought in through the included header, along with the program's own source. It is much larger than the original file.</p>
+<p>You can inspect the result:</p>
+<div class="highlight"><pre><span></span><code>g++<span class="w"> </span>-E<span class="w"> </span>main.cpp<span class="w"> </span><span class="p">|</span><span class="w"> </span>less
+</code></pre></div>
+
+<h2>1.9 Comments</h2>
+<p>Comments are notes for people reading the source code. They are ignored by the compiler, except that comment delimiters are recognized during preprocessing.</p>
+<p>C++ supports single-line comments:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// This is a single-line comment.</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">answer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">42</span><span class="p">;</span><span class="w"> </span><span class="c1">// A comment can follow code.</span>
+</code></pre></div>
+
+<p>It also supports block comments:</p>
+<div class="highlight"><pre><span></span><code><span class="cm">/*</span>
+<span class="cm">   This is a block comment.</span>
+<span class="cm">   It can span multiple lines.</span>
+<span class="cm">*/</span>
+</code></pre></div>
+
+<p>Comments are useful for explaining intent, assumptions, or non-obvious decisions. Avoid comments that merely repeat what the code already says; clear names and simple code are often better documentation.</p>
+<h2>1.10 Console input and output: I/O streams</h2>
+<p>C++ provides stream objects for input and output. The <code>&lt;iostream&gt;</code> header declares the standard console stream objects:</p>
+<ul>
+<li><code>std::cout</code> — standard output.</li>
+<li><code>std::cin</code> — standard input.</li>
+<li><code>std::cerr</code> — standard error, commonly used for diagnostic messages.</li>
+</ul>
+<p>The stream insertion operator <code>&lt;&lt;</code> sends data to an output stream. The extraction operator <code>&gt;&gt;</code> reads formatted input from an input stream.</p>
+<h3>1.10.1 Reading and printing a number</h3>
+<div class="highlight"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;iostream&gt;</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">number</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;Enter a number: &quot;</span><span class="p">;</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cin</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">number</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;You entered: &quot;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">number</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="sc">&#39;\n&#39;</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Example run:</p>
+<div class="highlight"><pre><span></span><code>Enter a number: 42
+You entered: 42
+</code></pre></div>
+
+<p>The program declares an integer variable, displays a prompt, reads a value from the user, and prints it back.</p>
+<h3>1.10.2 Understanding the stream operators</h3>
+<div class="highlight"><pre><span></span><code><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;Value: &quot;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">42</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="sc">&#39;\n&#39;</span><span class="p">;</span>
+</code></pre></div>
+
+<p>The <code>&lt;&lt;</code> operator can be chained. Each insertion writes the next value to the same stream.</p>
+<div class="highlight"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">cin</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+</code></pre></div>
+
+<p>The <code>&gt;&gt;</code> operator extracts formatted input and stores it in <code>value</code>. For an integer, it reads a sequence of characters that can represent an integer, stopping at whitespace or another character that cannot be part of the value.</p>
+<p><strong>Important:</strong> input can fail. If the user enters text that cannot be interpreted as an integer, the stream enters a failure state. We will explore input validation and error handling in a later chapter.</p>
+<h2>1.11 Chapter summary</h2>
+<p>In this chapter, we moved from the machine toward our first C++ program.</p>
+<ul>
+<li>C++ is useful for performance-sensitive software, embedded systems, scientific computing, and hardware-oriented applications.</li>
+<li>CPUs execute machine instructions defined by an instruction set architecture.</li>
+<li>Assembly is a human-readable representation of machine instructions, and it is architecture-dependent.</li>
+<li>Computers use a hierarchy of storage, including registers, cache, RAM, and persistent storage.</li>
+<li>The stack is a LIFO structure and is commonly used to support function calls.</li>
+<li>A C++ build typically involves preprocessing, compilation, assembly, and linking.</li>
+<li><code>main</code> is the entry point of a hosted C++ program.</li>
+<li>Preprocessor directives begin with <code>#</code>; <code>#include</code> makes header declarations available.</li>
+<li>Comments document source code for human readers.</li>
+<li><code>std::cin</code> and <code>std::cout</code> provide standard console input and output.</li>
+</ul>
+<h3>Try it yourself</h3>
+<ol>
+<li>Write a program that prints your name and department on separate lines.</li>
+<li>Read two integers from the user and print their sum.</li>
+<li>Compile the same program with and without <code>-O2</code>. Inspect the assembly with <code>g++ -S</code> and compare the output.</li>
+<li>Create a small header file of your own and include it using quotes.</li>
+<li>Run your program with command-line arguments and print <code>argc</code> and each element of <code>argv</code>.</li>
+</ol>
+<p>The goal is not to memorize every detail immediately. It is to begin connecting the C++ code you write with the machine and toolchain that eventually execute it.</p>
+                                            <br clear="both" />
                                 </div>
                             </div>
                         </div>
