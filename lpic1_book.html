@@ -86,6 +86,16 @@ Electrical Engineering Department · Sharif University of Technology</p>
 <h3>1.1.1 Performance is a tool, not a guarantee</h3>
 <p>A compiled C++ program can often execute with low overhead, but the language does not automatically make every program fast. Performance depends on the algorithm, data structures, compiler, optimization settings, and how the program is written.</p>
 <p>A benchmark from the lecture compares several implementations of a computational workload. The important lesson is not that one language always wins; it is that implementation choices and the workload can produce substantial differences.</p>
+<h2>Benchmark</h2>
+<p><img alt="Benchmark comparison of cellular automaton models" src="images/ch1.0.0/benchmark.png"></p>
+<p><em>Figure 1.1 — Performance comparison of cellular automaton configurations
+at different widths. The width indicates the number of cells in the
+automaton's one-dimensional grid.</em></p>
+<blockquote>
+<p>A <strong>cellular automaton (CA)</strong> is a computational model consisting of a grid of cells. Each cell holds a state, and the states evolve over discrete time steps according to a set of local update rules. The next state of a cell is determined by its current state and the states of its neighboring cells.</p>
+</blockquote>
+<p>The <strong>width of a cellular automaton</strong> describes how many cells are arranged across its spatial dimension. For a one-dimensional cellular automaton, a width of (W) means that the automaton contains (W) cells in its row. Each cell updates its state at every time step, typically using information from a small neighborhood of adjacent cells.</p>
+<p>The width is therefore a measure of the size of the automaton's spatial configuration—not the number of time steps it runs for.</p>
 <h3>1.1.2 C++ in electrical engineering</h3>
 <p>C++ is commonly used to program microcontrollers and digital signal processors, simulate circuits and control systems, interface with hardware, and build performance-critical applications.</p>
 <div style="margin:1.5rem auto;max-width:720px;padding:1.25rem;border:1px solid #d9deea;border-radius:14px;background:linear-gradient(135deg,#f8faff,#eef2fb);">
