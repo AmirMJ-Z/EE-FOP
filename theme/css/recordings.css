@@ -3,7 +3,7 @@
    ========================================== */
 
 .chapter-recordings {
-    --recording-accent: var(--link-color, #5269ad);
+    --recording-accent: #800000;
     --recording-border: var(--border-color, #dce0e8);
 
     margin: 3rem 0 3.5rem;

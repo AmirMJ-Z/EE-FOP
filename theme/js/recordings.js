@@ -11,19 +11,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const iframe = document.createElement("iframe");
 
-            iframe.src = `${video.dataset.video}?autoplay=true`;
-            iframe.title = card.querySelector("h3")?.textContent || "Lecture recording";
+            iframe.src = video.dataset.video;
+            iframe.title =
+                card.querySelector("h3")?.textContent || "Lecture recording";
+
             iframe.allow =
-                "accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;";
+                "autoplay; encrypted-media; picture-in-picture; fullscreen";
+
             iframe.allowFullscreen = true;
+            iframe.loading = "lazy";
+            iframe.referrerPolicy = "strict-origin-when-cross-origin";
 
             video.replaceChildren(iframe);
             video.classList.add("is-playing");
         };
 
         playButton.addEventListener("click", play);
-        video.addEventListener("click", play);
-
         watchButton?.addEventListener("click", play);
     });
 });
